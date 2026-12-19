@@ -1,9 +1,6 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 cerroverb
--- Dividing Slash for Ascendance Backport 0.2.
--- During Ascendance's Boost, or always with the option, Spirit Blade III becomes Monster Hunter Rise's Dividing Slash.
--- The clips play on the game's own Spirit Blade III action, so its hits, gauge use and follow-ups stay the game's.
--- Needs Ascendance 0.9.0 (LumineBot/Ascendance) for its Boost, hunter snapshot, bank loading and arm effect.
+-- Dividing Slash for Ascendance Backport 0.2. Needs Ascendance 0.9.0 (LumineBot/Ascendance).
 local CONFIG = "ascendance_dividing_slash.json"
 local DAMAGE_MODES = { "Rise", "Spirit Blade III" } -- Rise's motion value for the cut, or the game's own
 local RISE_DAMAGE = 1
@@ -30,8 +27,7 @@ local LONG_SWORD = 3
 local SPIRIT_III = { 2, 12 } -- app.Wp03Action.cKijinSlash3
 local NATIVE = { bank = 20, slash = 212, charge = 320, resume = 110 } -- resume: after its last hit, so none repeats
 local CHARGED = 2 -- clip offset of the charged versions
--- Clip timings: hit effect from `ignite`, follow-ups from `branch` (Rise's frame 40), Focus actions held until
--- `finish`, Focus reach from travel[1] to travel[2] for travel[3] metres in all. They must match the clips' events.
+-- Frames of the clips' events, so they must match the clips (`branch` is Rise's frame 40).
 local STANDING = { motion = 0, ignite = 22, branch = 40, finish = 140, travel = { 22, 35, 0.35 }, blend = 10 }
 local FORWARD = { motion = 1, ignite = 50, branch = 68, finish = 168, travel = { 0, 50, 6 }, blend = 10,
     charged_blend = 16 }
@@ -40,15 +36,13 @@ local PENDING_SECONDS = 2.5
 local HOLD = 0.18 -- Spirit button held this long: Spirit Charge instead of Spirit Roundslash
 local STICK_DEADZONE = 0.2
 local FOCUS_TURN = math.rad(12) -- per frame
--- The third cut is the game's hit 12 (_OriginalAttack 19). Its motion value is 19, 34 with a full gauge, halved with an empty one.
--- Rise's Dividing Slash (longsword.rcol set 28) is 30 in every case, with normal sharpness use.
+-- Rise's Dividing Slash is 30 (longsword.rcol set 28). The game's third cut is 19, 34 at full gauge, halved when empty.
 local THIRD_CUT, GAME_MVS, RISE_MV = 19, { 19, 34, 9.5, 17 }, 30
 -- Focus reach: stops this far before the target, adds at most this much, looks this far ahead
 local REACH = { gap = 1.75, extra = 1.5, rate = 0.75, ahead = 12, height = 3.5, cone = 0.85, step = 0.15, every = 0.05 }
 local MOVE_LOCK = 84 -- app.HunterDef.CONTINUE_FLAG that stops the hunter's own movement
 local NO_MOTION = 4294967295
--- Guide ids: Dividing Slash's own, and variants of the moves leading into Spirit Blade III that name Dividing Slash.
--- They must match the action guide files.
+-- Must match the action guide files.
 local GUIDE_SPIRIT_III, GUIDE_DIVIDING = -1476255872, 96030000
 local GUIDE_VARIANTS = { [-1893721984] = 96030001, [-1840683648] = 96030002, [-1617475200] = 96030003, [8437] = 96030004,
     [11238] = 96030005, [21896] = 96030006, [762765376] = 96030007, [911617792] = 96030008, [1186424448] = 96030009,
@@ -125,7 +119,6 @@ local function offered(p)
     return p ~= nil and ready and (cfg.always or boost.condition == boost.ON)
 end
 
--- The move is still on: its action runs and plays our clip.
 local function live(p)
     local r = run
     if not r or not p then return false end
@@ -146,7 +139,7 @@ local function check_bank(p)
     if not ready then core.attach_bank(p.motion, PATH, true) end
 end
 
--- ===== steering: the forward version turns to the stick, and to the Focus aim while Focus is held =====
+-- ===== steering =====
 local steer = {}
 
 function steer.apply(r, p, x, z)
@@ -216,7 +209,7 @@ function steer.finish(r, p)
     end
 end
 
--- ===== Focus reach: with Focus on a target ahead, the step covers more ground, up to REACH.extra metres =====
+-- ===== Focus reach =====
 local reach = {}
 
 function reach.restore(r, p)
@@ -324,8 +317,7 @@ local function begin(action, p)
     hold_weapon(weapon)
 end
 
--- Spirit Blade III has set its motion. Out of its charge the game would play the charge's own motion first and only
--- then its slash, so the slash phase is set now and the charged clip replaces both.
+-- Out of the charge the game plays the charge's motion before its slash, so the charged clip replaces both.
 local function start(action)
     local p = long_sword()
     if not pending or run or not p or p.layer:call("get_MotionBankID") ~= NATIVE.bank then return end
@@ -340,7 +332,7 @@ local function start(action)
     end
 end
 
--- ===== presses during the move: kept until the follow-ups open at `branch`, then given to the game =====
+-- ===== presses =====
 local press = { family = {}, members = {}, transient = {}, first = {} }
 
 function press.install()
@@ -410,7 +402,6 @@ function press.verdict(p, command, native)
     return kept.ids[command] == true or nil
 end
 
--- Action requests the kept press does not allow (yet).
 local function refused(p, category, index)
     local r = run
     if r and category == 2 and (index == ROUND or index == CHARGE) then
@@ -426,7 +417,7 @@ local function refused(p, category, index)
     return false
 end
 
--- ===== hits: Rise's motion value, on a private copy of the hit's attack data (Rise mode only) =====
+-- ===== hits =====
 local hits = { copies = {}, slot = 0 }
 
 local function third_cut_attack(hit)
@@ -471,7 +462,7 @@ function hits.swap(hit, attack, change, alias)
     return copy
 end
 
--- ===== Action Guide: the game converts the id of the current move in one place, and the ids above go in there =====
+-- ===== Action Guide =====
 local guide = {}
 
 function guide.convert(id)
@@ -503,7 +494,6 @@ local function guarded(where, fn, ...)
     return ok and err
 end
 
--- Runs fn(object) after the method, for the object it was called on.
 local function after(type_name, signature, fn)
     local key = "dividing " .. type_name .. signature
     hook(type_name, signature, function(args)
