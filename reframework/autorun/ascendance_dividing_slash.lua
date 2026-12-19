@@ -1,13 +1,11 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 cerroverb
--- Dividing Slash for Ascendance, 0.2.
--- During Ascendance's Boost (or always, with the option) Spirit Blade III becomes Monster Hunter Rise's Dividing Slash:
--- standing, or forward with the stick held, and charged out of Spirit Blade III's charge. Focus steers it and reaches.
--- The animations have a bank of their own and play on the game's Spirit Blade III action, so its hits, gauge use and
--- follow-ups stay the game's. Needs Ascendance (LumineBot/Ascendance) 0.9.0: its Boost, its snapshot of the hunter,
--- its bank loading and its arm effect are used. Idea and first version: Long Sword Boost by Lettucee02Tq.
+-- Dividing Slash for Ascendance Backport 0.2.
+-- During Ascendance's Boost, or always with the option, Spirit Blade III becomes Monster Hunter Rise's Dividing Slash.
+-- The clips play on the game's own Spirit Blade III action, so its hits, gauge use and follow-ups stay the game's.
+-- Needs Ascendance 0.9.0 (LumineBot/Ascendance) for its Boost, hunter snapshot, bank loading and arm effect.
 local CONFIG = "ascendance_dividing_slash.json"
-local DAMAGE_MODES = { "Rise", "Spirit Blade III" } -- Rise's motion values, or the game's own for the cut
+local DAMAGE_MODES = { "Rise", "Spirit Blade III" } -- Rise's motion value for the cut, or the game's own
 local RISE_DAMAGE = 1
 local cfg = { enabled = true, always = false, damage = RISE_DAMAGE }
 do
@@ -33,7 +31,7 @@ local SPIRIT_III = { 2, 12 } -- app.Wp03Action.cKijinSlash3
 local NATIVE = { bank = 20, slash = 212, charge = 320, resume = 110 } -- resume: after its last hit, so none repeats
 local CHARGED = 2 -- clip offset of the charged versions
 -- Clip timings: hit effect from `ignite`, follow-ups from `branch` (Rise's frame 40), Focus actions held until
--- `finish`, Focus reach from travel[1] to travel[2] for travel[3] metres in all. Match anim/tools/build_events.py.
+-- `finish`, Focus reach from travel[1] to travel[2] for travel[3] metres in all. They must match the clips' events.
 local STANDING = { motion = 0, ignite = 22, branch = 40, finish = 140, travel = { 22, 35, 0.35 }, blend = 10 }
 local FORWARD = { motion = 1, ignite = 50, branch = 68, finish = 168, travel = { 0, 50, 6 }, blend = 10,
     charged_blend = 16 }
@@ -49,8 +47,8 @@ local THIRD_CUT, GAME_MVS, RISE_MV = 19, { 19, 34, 9.5, 17 }, 30
 local REACH = { gap = 1.75, extra = 1.5, rate = 0.75, ahead = 12, height = 3.5, cone = 0.85, step = 0.15, every = 0.05 }
 local MOVE_LOCK = 84 -- app.HunterDef.CONTINUE_FLAG that stops the hunter's own movement
 local NO_MOTION = 4294967295
--- Guide ids, tools/build_guide.py: Dividing Slash's own, and the variants of the moves that lead into Spirit Blade III
--- whose row names Dividing Slash instead
+-- Guide ids: Dividing Slash's own, and variants of the moves leading into Spirit Blade III that name Dividing Slash.
+-- They must match the action guide files.
 local GUIDE_SPIRIT_III, GUIDE_DIVIDING = -1476255872, 96030000
 local GUIDE_VARIANTS = { [-1893721984] = 96030001, [-1840683648] = 96030002, [-1617475200] = 96030003, [8437] = 96030004,
     [11238] = 96030005, [21896] = 96030006, [762765376] = 96030007, [911617792] = 96030008, [1186424448] = 96030009,
