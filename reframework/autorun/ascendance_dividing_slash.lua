@@ -15,8 +15,13 @@ do
 end
 
 local found, core = pcall(require, "ascendance.core")
-local boost = found and require("ascendance.boost")
-local bracer = found and require("ascendance.bracer")
+-- Ascendance 1.0.0 moved boost and bracer.
+local function part(name)
+    local old, m = pcall(require, "ascendance." .. name)
+    return old and m or require("ascendance.player.common." .. name)
+end
+local boost = found and part("boost")
+local bracer = found and part("bracer")
 if not found then
     log.error("[Dividing Slash] Ascendance not found: " .. tostring(core))
     return
