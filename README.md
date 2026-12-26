@@ -1,4 +1,4 @@
-Dividing Slash for Ascendance Backport 0.2, a REFramework script for Monster Hunter Wilds.
+Dividing Slash for Ascendance Backport 0.2.1, a REFramework script for Monster Hunter Wilds.
 
 While Ascendance's Boost is on, the Long Sword's Spirit Blade III becomes Monster Hunter Rise's Dividing Slash, with full action guide support. The "Always, not only during Boost" option makes it replace Spirit Blade III all the time.
 
