@@ -469,11 +469,80 @@ end
 
 -- ===== Action Guide =====
 local guide = {}
+-- Rise's name for the move per language (via.Language), keyed by the first half of the name's text id in the guide files
+local GUIDE_TEXT = {
+    [5309912184787879813] = { [0] = "一文字斬り", [1] = "Dividing Slash", [2] = "Attaque cruelle", [3] = "Taglio separatore",
+        [4] = "Teilender Hieb", [5] = "Tajo divisor", [6] = "Разделяющий удар", [7] = "Dzielące cięcie", [10] = "Corte Divisor",
+        [11] = "일자베기", [12] = "一字斬", [13] = "一字斩", [21] = "الضربة القاسمة", [32] = "Tajo divisor" },
+}
+local GUIDE_ROWS, GUIDE_NAMES = "app.user_data.ActionGuideData_Wp03", "app.user_data.ActionGuideData_Wp03Name"
+local guide_own = {}
 
-function guide.convert(id)
-    if id == GUIDE_SPIRIT_III then return (run or pending) and long_sword() and GUIDE_DIVIDING or nil end
-    local variant = GUIDE_VARIANTS[id]
-    return variant and offered(long_sword()) and variant or nil
+local function guide_own_id(id) return id >= GUIDE_DIVIDING and id < GUIDE_DIVIDING + 1000 end
+
+-- A guide file fills its rows a frame after the first request, and only while something holds it.
+local function guide_file(kind, path)
+    if guide_own[kind] then return guide_own[kind] end
+    local file = sdk.create_userdata(kind, path)
+    if not guide_own[path] then guide_own[path] = file:add_ref() end
+    if file:get_field("_Values") then guide_own[kind] = file end
+    return guide_own[kind]
+end
+
+local function guide_add_names(live_names, own_names)
+    local live, own = live_names:get_field("_Values"), own_names:get_field("_Values")
+    local count, known, added = live:get_size(), {}, {}
+    for i = 0, count - 1 do known[live:get_element(i):get_field("_Action")] = true end
+    for i = 0, own:get_size() - 1 do
+        local id = own:get_element(i):get_field("_Action")
+        if guide_own_id(id) and not known[id] then
+            local name = own:get_element(i):call("MemberwiseClone"):add_ref()
+            name:set_field("_Index", count + #added)
+            added[#added + 1] = name
+        end
+    end
+    if #added == 0 then return end
+    local grown = sdk.create_managed_array(sdk.find_type_definition("ace.user_data.ExcelUserData.cData"), count + #added):add_ref()
+    for i = 0, count - 1 do grown[i] = live:get_element(i) end
+    for i, name in ipairs(added) do grown[count + i - 1] = name end
+    live_names:set_field("_Values", grown)
+end
+
+-- A move's rows go into the table the game holds. A row of another move into one of the script's is added to that move.
+local function guide_add_rows(live, own_rows)
+    local rows, own = own_rows:get_field("_Values"), own_rows:get_field("ActionGuideIDToTransitionActionList")
+    local added = {}
+    for i = 0, rows:get_size() - 1 do
+        local row = rows:get_element(i)
+        local id = row:get_field("_Action")
+        if guide_own_id(id) then
+            if not added[id] then
+                added[id] = true
+                live:call("set_Item", id, own:call("get_Item", id))
+            end
+        elseif guide_own_id(row:get_field("_TransitionAction")) and live:call("ContainsKey", id) then
+            live:call("get_Item", id):call("Add", row)
+        end
+    end
+end
+
+-- The rows and names come from the script's own files and go into the tables the game holds, Ascendance's or its own.
+function guide.rows_loaded()
+    local setting = sdk.get_managed_singleton("app.VariousDataManager"):call("get_Setting"):call("get_ActionGuideSetting")
+    local live = setting:get_field("_ActionGuideData_Wp03"):get_field("ActionGuideIDToTransitionActionList")
+    if live:call("get_Count") == 0 then return false end
+    local own_names = guide_file(GUIDE_NAMES, "asc_dividing/guide/actionguidedata_wp03name.user")
+    local own_rows = guide_file(GUIDE_ROWS, "asc_dividing/guide/actionguidedata_wp03.user")
+    if not own_names or not own_rows then return false end
+    local live_names = setting:get_field("_ActionGuideName_Wp03")
+    if live_names:get_address() ~= guide_own.names_in then
+        guide_add_names(live_names, own_names)
+        -- The game's own init gives each row its next move's position in the name table it is handed.
+        own_rows:call("init(" .. GUIDE_NAMES .. ")", live_names)
+        guide_own.names_in = live_names:get_address()
+    end
+    if not live:call("ContainsKey", GUIDE_DIVIDING) then guide_add_rows(live, own_rows) end
+    return true
 end
 
 -- Ascendance hides some rows of a move by its id; the variants and Dividing Slash follow the rules of the moves they copy.
@@ -488,6 +557,29 @@ end
 -- ===== hooks =====
 local function hook(type_name, signature, pre, post)
     sdk.hook(method(type_name, signature), pre, post or function(ret) return ret end)
+end
+
+-- Wilds has no text for Rise's move name, so it is written into the guide's text fields after the game sets them.
+function guide.name_text()
+    local gui, gui_type = sdk.get_native_singleton("via.gui.GUISystem"), sdk.find_type_definition("via.gui.GUISystem")
+    local field, names
+    hook("app.GUIBaseApp", "setMessageApp(via.gui.Text, System.Guid, System.Func`2<System.String,System.String>)", function(args)
+        names = GUIDE_TEXT[sdk.to_valuetype(args[4], "System.Guid"):read_qword(0)]
+        field = names and sdk.to_managed_object(args[3])
+    end, function(ret)
+        if names then
+            field:call("set_Message(System.String)", names[sdk.call_native_func(gui, gui_type, "get_MessageLanguage")] or names[1])
+            names = nil
+        end
+        return ret
+    end)
+end
+
+function guide.convert(id)
+    if not guide.rows_loaded() then return nil end
+    if id == GUIDE_SPIRIT_III then return (run or pending) and long_sword() and GUIDE_DIVIDING or nil end
+    local variant = GUIDE_VARIANTS[id]
+    return variant and offered(long_sword()) and variant or nil
 end
 
 local function guarded(where, fn, ...)
@@ -582,6 +674,7 @@ end
 local function install()
     press.install()
     guide.share_rules()
+    guide.name_text()
     hook("app.HunterCharacter", "doBaseActionEnter(ace.ACTION_ID)", function(args) guarded("action entry", on_enter, args) end)
     for _, name in ipairs({ "changeActionRequest", "changeActionRequestWithDamageCheck" }) do
         hook("app.HunterCharacter", name .. "(app.AppActionDef.LAYER, ace.ACTION_ID, System.Boolean)", on_request,

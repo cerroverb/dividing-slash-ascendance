@@ -1,4 +1,4 @@
-Dividing Slash for Ascendance Backport 0.2.1, a REFramework script for Monster Hunter Wilds.
+Dividing Slash for Ascendance Backport 0.2.2, a REFramework script for Monster Hunter Wilds.
 
 While Ascendance's Boost is on, the Long Sword's Spirit Blade III becomes Monster Hunter Rise's Dividing Slash, with full action guide support. The "Always, not only during Boost" option makes it replace Spirit Blade III all the time.
 
@@ -12,6 +12,6 @@ The move works like this:
 - With Focus on a target ahead, the forward version steers toward it and steps a little further.
 - The Damage option "Rise" gives the cut Rise's motion value 30. "Spirit Blade III" keeps the game's own values.
 
-To install, extract the Nexus download into the game folder after Ascendance, or use Fluffy Mod Manager. The three action guide files replace Ascendance's own copies, so install it again after every Ascendance update. The settings are in the REFramework menu under "Dividing Slash (Ascendance)".
+To install, extract the Nexus download into the game folder after Ascendance, or use Fluffy Mod Manager. The action guide entries are added while the game runs from the mod's own files, so nothing of Ascendance's is replaced and an Ascendance update does not remove them. The settings are in the REFramework menu under "Dividing Slash (Ascendance)".
 
 The script is under the MIT license (see LICENSE). The animation, converted from Rise, and the game's and Ascendance's data in the guide files are not covered.
