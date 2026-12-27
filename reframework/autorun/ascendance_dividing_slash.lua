@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: MIT
 -- Copyright (c) 2026 cerroverb
--- Dividing Slash for Ascendance Backport 0.2. Needs Ascendance 0.9.0 (LumineBot/Ascendance).
+-- Dividing Slash for Ascendance Backport 0.2. Needs Ascendance 0.9.0 (cerroverb/Ascendance-Backport).
 local CONFIG = "ascendance_dividing_slash.json"
 local DAMAGE_MODES = { "Rise", "Spirit Blade III" } -- Rise's motion value for the cut, or the game's own
 local RISE_DAMAGE = 1

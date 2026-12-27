@@ -2,7 +2,7 @@ Dividing Slash for Ascendance Backport 0.2.1, a REFramework script for Monster H
 
 While Ascendance's Boost is on, the Long Sword's Spirit Blade III becomes Monster Hunter Rise's Dividing Slash, with full action guide support. The "Always, not only during Boost" option makes it replace Spirit Blade III all the time.
 
-It needs Ascendance Backport 0.9.0 (https://github.com/LumineBot/Ascendance) and REFramework. This repository holds the script. The animation, action guide and text files are game data and come only in the Nexus download: https://www.nexusmods.com/monsterhunterwilds/mods/5665
+It needs Ascendance Backport 0.9.0 (https://github.com/cerroverb/Ascendance-Backport) and REFramework. This repository holds the script. The animation, action guide and text files are game data and come only in the Nexus download: https://www.nexusmods.com/monsterhunterwilds/mods/5665
 
 Based on Long Sword Boost by Lettucee02Tq (Nexus mod 5231). I liked having Dividing Slash replace Spirit Blade III when boosted, so I rebuilt it on Ascendance Backport with none of Long Sword Boost's code. I use the same animation converted from Rise, with my fix so the forward version moves forward, and the timings come from Rise's own files.
 
