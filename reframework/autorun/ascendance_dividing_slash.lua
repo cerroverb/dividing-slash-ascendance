@@ -520,8 +520,13 @@ local function guide_add_rows(live, own_rows)
                 added[id] = true
                 live:call("set_Item", id, own:call("get_Item", id))
             end
-        elseif guide_own_id(row:get_field("_TransitionAction")) and live:call("ContainsKey", id) then
-            live:call("get_Item", id):call("Add", row)
+        elseif not added[id] and live:call("ContainsKey", id) then
+            added[id] = true
+            local into, from = live:call("get_Item", id), own:call("get_Item", id)
+            for j = 0, from:call("get_Count") - 1 do
+                local cached = from:call("get_Item", j)
+                if guide_own_id(cached:get_field("Data"):get_field("_TransitionAction")) then into:call("Add", cached) end
+            end
         end
     end
 end
